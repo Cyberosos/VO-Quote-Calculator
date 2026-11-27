@@ -64,6 +64,7 @@ export default {
       });
 
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (request.method === "GET" || request.method === "HEAD") return statusPage(env);
     if (request.method !== "POST") return reply({ error: "Use POST" }, 405);
 
     let body;
@@ -115,3 +116,38 @@ export default {
     return reply({ result, task, mode, dialect });
   },
 };
+
+
+// A simple page for when you open the server's address in a browser:
+// it shows whether the settings are in place (never the key itself) and links to the app.
+const APP_URL = "https://cyberosos.github.io/VO-Quote-Calculator/";
+function statusPage(env) {
+  const keyOk = !!env.ANTHROPIC_API_KEY;
+  const origin = env.ALLOWED_ORIGIN || "";
+  const originOk = !origin || origin === "*" || origin.replace(/\/+$/, "") === "https://cyberosos.github.io";
+  const row = (ok, label, detail) =>
+    `<li class="${ok ? "ok" : "bad"}"><span>${ok ? "✓" : "✕"}</span><div><b>${label}</b><small>${detail}</small></div></li>`;
+  const allOk = keyOk && originOk;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AOVO Tashkeel Server</title><style>
+:root{--bg:#F3EDE7;--card:#FFFCF9;--ink:#2A1C14;--muted:#7A6555;--line:#DFD2C6;--accent:#8A4620;--good:#3F7A4A;--bad:#B4442B;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#18110D;--card:#22180F;--ink:#F2E7DD;--muted:#B39D8B;--line:#3B2C21;--accent:#D99560;--good:#7CC08A;--bad:#E07A62;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 16px}
+main{max-width:460px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+h1{font-size:1.3rem;margin:0 0 4px}p{color:var(--muted);margin:0 0 16px}
+ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+li{display:flex;gap:12px;align-items:flex-start}li span{font-weight:700;width:1.4em;text-align:center}
+li.ok span{color:var(--good)}li.bad span{color:var(--bad)}li b{display:block}li small{color:var(--muted)}
+a{display:block;text-align:center;background:var(--accent);color:var(--card);text-decoration:none;font-weight:600;border-radius:10px;padding:12px}
+</style></head><body><main>
+<h1>${allOk ? "Tashkeel server is running" : "Tashkeel server needs a setting"}</h1>
+<p>This is the server your Voiceover Quote Calculator uses for tashkeel and translation. The app itself is at the button below.</p>
+<ul>
+${row(true, "Server online", "It answers requests from the app.")}
+${row(keyOk, "Claude API key", keyOk ? "Added in Cloudflare." : "Missing. Add ANTHROPIC_API_KEY (type Secret) in Settings → Variables and Secrets.")}
+${row(originOk, "Allowed app address", originOk ? (origin ? origin : "Any address (no ALLOWED_ORIGIN set).") : `Set to ${origin}. Change ALLOWED_ORIGIN to https://cyberosos.github.io`)}
+</ul>
+<a href="${APP_URL}">Open the app</a>
+</main></body></html>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
