@@ -50,12 +50,33 @@ Rules:
 - Return ONLY the resulting text, with no explanation, title, or quotation marks.`
 };
 
+// Turn "https://cyberosos.github.io/VO-Quote-Calculator/" or "https://cyberosos.github.io/" into "https://cyberosos.github.io"
+const cleanOrigin = (x) => { x = (x || "").trim(); if (!x || x === "*") return x; try { return new URL(x).origin; } catch { return x.replace(/\/+$/, ""); } };
+
 export default {
   async fetch(request, env) {
+    try {
+      return await handle(request, env);
+    } catch (e) {
+      // Never fail without CORS headers, or the browser reports "couldn't reach the server"
+      return new Response(JSON.stringify({ error: "خطأ في الخادم: " + (e && e.message ? e.message : e) }), {
+        status: 500,
+        headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json; charset=utf-8" },
+      });
+    }
+  },
+};
+
+async function handle(request, env) {
+    const allowed = (env.ALLOWED_ORIGIN || "*").split(",").map(cleanOrigin).filter(Boolean);
+    const reqOrigin = request.headers.get("Origin") || "";
+    const allowOrigin = allowed.includes("*") ? "*" : allowed.includes(reqOrigin) ? reqOrigin : allowed[0];
     const cors = {
-      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
+      "Access-Control-Allow-Origin": allowOrigin,
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400",
+      "Vary": "Origin",
     };
     const reply = (obj, status = 200) =>
       new Response(JSON.stringify(obj), {
@@ -114,8 +135,7 @@ export default {
     const data = await apiRes.json();
     const result = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim();
     return reply({ result, task, mode, dialect });
-  },
-};
+}
 
 
 // A simple page for when you open the server's address in a browser:
@@ -124,7 +144,7 @@ const APP_URL = "https://cyberosos.github.io/VO-Quote-Calculator/";
 function statusPage(env) {
   const keyOk = !!env.ANTHROPIC_API_KEY;
   const origin = env.ALLOWED_ORIGIN || "";
-  const originOk = !origin || origin === "*" || origin.replace(/\/+$/, "") === "https://cyberosos.github.io";
+  const originOk = !origin || origin.split(",").map(cleanOrigin).some(o => o === "*" || o === "https://cyberosos.github.io");
   const row = (ok, label, detail) =>
     `<li class="${ok ? "ok" : "bad"}"><span>${ok ? "✓" : "✕"}</span><div><b>${label}</b><small>${detail}</small></div></li>`;
   const allOk = keyOk && originOk;
