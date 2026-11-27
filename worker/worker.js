@@ -85,7 +85,11 @@ async function handle(request, env) {
       });
 
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method === "GET" || request.method === "HEAD") return statusPage(env);
+    if (request.method === "GET" || request.method === "HEAD") {
+      const path = new URL(request.url).pathname;
+      if (path === "/status" || path === "/status/") return statusPage(env);
+      return serveApp(request);
+    }
     if (request.method !== "POST") return reply({ error: "Use POST" }, 405);
 
     let body;
@@ -167,7 +171,21 @@ ${row(true, "Server online", "It answers requests from the app.")}
 ${row(keyOk, "Claude API key", keyOk ? "Added in Cloudflare." : "Missing. Add ANTHROPIC_API_KEY (type Secret) in Settings → Variables and Secrets.")}
 ${row(originOk, "Allowed app address", originOk ? (origin ? origin : "Any address (no ALLOWED_ORIGIN set).") : `Set to ${origin}. Change ALLOWED_ORIGIN to https://cyberosos.github.io`)}
 </ul>
-<a href="${APP_URL}">Open the app</a>
+<a href="/">Open the app</a>
 </main></body></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+
+// Opening this address shows the app itself: pages are fetched from GitHub Pages and served from here,
+// so the app and the server share one address (and no CORS setting is needed for it).
+const PAGES = "https://cyberosos.github.io/VO-Quote-Calculator";
+async function serveApp(request) {
+  const url = new URL(request.url);
+  let path = url.pathname.replace(/^\/VO-Quote-Calculator(?=\/|$)/, "") || "/";
+  const res = await fetch(PAGES + path + url.search, { method: request.method, cf: { cacheTtl: 60, cacheEverything: true } });
+  const out = new Response(res.body, res);
+  out.headers.delete("x-github-request-id");
+  out.headers.set("Cache-Control", path === "/" || path.endsWith(".html") || path.endsWith("sw.js") ? "no-cache" : "public, max-age=300");
+  return out;
 }
