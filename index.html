@@ -685,7 +685,7 @@ function setStatus(msg, err){ $('status').textContent = msg; $('status').classLi
 /* ---------- Arabic tashkeel ----------
    Inside Claude: runs on the viewer's own Claude plan (sample capability).
    Hosted anywhere else: goes through the AOVO Cloudflare server (Claude API). */
-const TK_URL = 'https://tashkeel.hamdeen96.workers.dev';
+const TK_URL = 'https://tashkeel.osos-labs.workers.dev';
 const TK_MARKS = /[ً-ْٰ]/g;
 const stripTk = s => s.replace(TK_MARKS, '');
 const hasTk = s => /[ً-ْ]/.test(s);

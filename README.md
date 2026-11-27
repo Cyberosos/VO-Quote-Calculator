@@ -20,7 +20,7 @@ Works in English and Arabic.
 ## How tashkeel runs
 
 - **Inside Claude (claude.ai artifact):** uses the viewer's own Claude plan. No server or API key needed.
-- **Anywhere else (GitHub Pages, opened as a file):** calls the Cloudflare Worker at `https://tashkeel.hamdeen96.workers.dev`, which uses the Claude API and is billed to the Anthropic account.
+- **Anywhere else (GitHub Pages, opened as a file):** calls the Cloudflare Worker at `https://tashkeel.osos-labs.workers.dev`, which uses the Claude API and is billed to the Anthropic account.
 
 ## Hosting on GitHub Pages
 
