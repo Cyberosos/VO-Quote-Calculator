@@ -241,6 +241,11 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:0}
           <button class="btn" id="trStop" type="button" data-i18n="tkStop" hidden>Stop</button>
           <button class="btn" id="trUndo" type="button" data-i18n="tkUndo" hidden>Undo</button>
         </div>
+        <div class="tk-file">
+          <label class="btn" for="trFileIn" id="trFileBtn"><span data-i18n="trFile">Translate a file</span></label>
+          <input id="trFileIn" type="file" accept=".docx,.xlsx,.doc,.txt,.xls,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/msword,text/plain" hidden>
+          <small data-i18n="trFileHint">Upload a script and download it in Arabic, in the same file type and layout (.docx, .xlsx, .txt; .doc comes back as .docx).</small>
+        </div>
         <p class="tk-msg" id="trMsg" role="status"></p>
       </div>
       <div class="tk" id="tkBar" hidden>
@@ -397,7 +402,7 @@ const T = {
   speed:"Reading speed",slow:"Slow",normal:"Normal",fast:"Fast",wpmEn:"English words per minute",wpmAr:"Arabic words per minute",
   pricing:"Pricing",perWord:"Per word",perMinute:"Per minute",flat:"Flat rate",ratePerWord:"Price per {n} words",ratePerMin:"Price per minute",rateFlat:"Flat price",blockSize:"Charge per (words)",
   tkTitle:"Arabic tashkeel",tkSub:"Add diacritics to the Arabic lines before you record. English words and [notes] stay as they are.",tkFull:"Full",tkLight:"Light (tricky words only)",
-  tkAdd:"Start tashkeel",tkRedo:"Redo tashkeel",tkBusy:"Adding tashkeel…",tkStop:"Stop",tkUndo:"Undo",tkRemove:"Remove tashkeel",tkFile:"Tashkeel a Word or Excel file",tkFileHint:"You get the same file back, with the same layout and formatting (.docx or .xlsx).",tkfReading:"Reading the file…",tkfNone:"No Arabic text found in this file.",tkfDone:"Done: tashkeel added to {ok} Arabic lines in {name}. Check it before you send it.",tkfSkipped:" {bad} lines were left as they were because the result didn't match the original; check those by hand.",tkfOld:"Old .doc and .xls files can't be saved back. Open the file in Word or Excel, save it as .docx or .xlsx, then try again.",tkfBad:"Couldn't read that file. Use a .docx or .xlsx file.",trTitle:"Translate to Arabic",trSub:"Turn an English script into Arabic ready for voiceover. Check it, then add tashkeel.",trRun:"Translate to Arabic",trBusy:"Translating…",trPart:"Translating part {i} of {n}…",tkPart:"Adding tashkeel, part {i} of {n}…",trDone:"Translated. Read it through and fix anything before adding tashkeel.",trUndone:"English script restored.",trOld:"Your tashkeel server needs the update before it can translate. Paste the new server code into Cloudflare.",trFail:"Translation didn't finish, so your script is unchanged. Try again.",dMsa:"Modern Standard (فصحى)",dEg:"Egyptian",dGulf:"Gulf",dLev:"Levantine",tkDocx:"Download .docx",docxSaved:"Script saved as a Word file.",docxErr:"Couldn't build the Word file. Try again.",docxTitle:"Voiceover script",
+  tkAdd:"Start tashkeel",tkRedo:"Redo tashkeel",tkBusy:"Adding tashkeel…",tkStop:"Stop",tkUndo:"Undo",tkRemove:"Remove tashkeel",tkFile:"Tashkeel a Word or Excel file",tkFileHint:"You get the same file back, with the same layout and formatting (.docx or .xlsx).",tkfReading:"Reading the file…",tkfNone:"No Arabic text found in this file.",tkfDone:"Done: tashkeel added to {ok} Arabic lines in {name}. Check it before you send it.",tkfSkipped:" {bad} lines were left as they were because the result didn't match the original; check those by hand.",tkfOld:"Old .doc and .xls files can't be saved back. Open the file in Word or Excel, save it as .docx or .xlsx, then try again.",tkfBad:"Couldn't read that file. Use a .docx or .xlsx file.",trTitle:"Translate to Arabic",trFile:"Translate a file",trFileHint:"Upload a script and download it in Arabic, in the same file type and layout (.docx, .xlsx, .txt; .doc comes back as .docx).",trfNone:"No English text found in this file.",trfDone:"Done: {ok} lines translated in {name}. Read it through before you use it.",trfSkipped:" {bad} lines came back empty and were left in English.",trfDocNote:" Old .doc files can't keep their formatting, so this one comes back as a plain .docx.",trfXls:"Old .xls files can't be saved back. Save it as .xlsx in Excel, then try again.",trfBad:"Couldn't read that file. Use .docx, .xlsx, .doc or .txt.",trSub:"Turn an English script into Arabic ready for voiceover. Check it, then add tashkeel.",trRun:"Translate to Arabic",trBusy:"Translating…",trPart:"Translating part {i} of {n}…",tkPart:"Adding tashkeel, part {i} of {n}…",trDone:"Translated. Read it through and fix anything before adding tashkeel.",trUndone:"English script restored.",trOld:"Your tashkeel server needs the update before it can translate. Paste the new server code into Cloudflare.",trFail:"Translation didn't finish, so your script is unchanged. Try again.",dMsa:"Modern Standard (فصحى)",dEg:"Egyptian",dGulf:"Gulf",dLev:"Levantine",tkDocx:"Download .docx",docxSaved:"Script saved as a Word file.",docxErr:"Couldn't build the Word file. Try again.",docxTitle:"Voiceover script",
   tkThinking:"Reading the script…",tkDone:"Tashkeel added. Check the word endings before you record.",tkChanged:"Done, but some letters changed besides the diacritics. Check the script, or press Undo.",
   tkRemoved:"Tashkeel removed.",tkUndone:"Original script restored.",tkLong:"The script is too long for one pass. Split it and add tashkeel to each part.",
   tkDenied:"Claude wasn't allowed for this page, so tashkeel is off.",tkLimit:"You've reached your Claude usage limit. Try again later.",
@@ -423,7 +428,7 @@ const T = {
   speed:"سرعة القراءة",slow:"بطيئة",normal:"عادية",fast:"سريعة",wpmEn:"كلمة إنجليزية في الدقيقة",wpmAr:"كلمة عربية في الدقيقة",
   pricing:"التسعير",perWord:"بالكلمة",perMinute:"بالدقيقة",flat:"سعر ثابت",ratePerWord:"السعر لكل {n} كلمة",ratePerMin:"سعر الدقيقة",rateFlat:"السعر الثابت",blockSize:"التسعير لكل (كلمة)",
   tkTitle:"التشكيل العربي",tkSub:"أضف الحركات إلى السطور العربية قبل التسجيل. الكلمات الإنجليزية و[الملاحظات] تبقى كما هي.",tkFull:"كامل",tkLight:"خفيف (المواضع الملتبسة فقط)",
-  tkAdd:"ابدأ التشكيل",tkRedo:"أعد التشكيل",tkBusy:"جارٍ التشكيل…",tkStop:"إيقاف",tkUndo:"تراجع",tkRemove:"إزالة التشكيل",tkFile:"شكّل ملف Word أو Excel",tkFileHint:"تحصل على نفس الملف بنفس التنسيق والتخطيط (.docx أو .xlsx).",tkfReading:"جارٍ قراءة الملف…",tkfNone:"لا يوجد نص عربي في هذا الملف.",tkfDone:"تم: أُضيف التشكيل إلى {ok} سطرًا عربيًا في {name}. راجعه قبل إرساله.",tkfSkipped:" تُرك {bad} سطرًا كما هو لأن النتيجة لم تطابق الأصل؛ راجعها يدويًا.",tkfOld:"لا يمكن حفظ ملفات .doc و.xls القديمة بنفس الصيغة. افتح الملف في Word أو Excel واحفظه بصيغة .docx أو .xlsx ثم حاول مرة أخرى.",tkfBad:"تعذّرت قراءة الملف. استخدم ملف .docx أو .xlsx.",trTitle:"الترجمة إلى العربية",trSub:"حوّل النص الإنجليزي إلى نص عربي جاهز للتسجيل. راجعه ثم أضف التشكيل.",trRun:"ترجم إلى العربية",trBusy:"جارٍ الترجمة…",trPart:"جارٍ ترجمة الجزء {i} من {n}…",tkPart:"جارٍ التشكيل، الجزء {i} من {n}…",trDone:"تمت الترجمة. راجع النص وعدّل ما يلزم قبل التشكيل.",trUndone:"تمت استعادة النص الإنجليزي.",trOld:"خادم التشكيل يحتاج إلى التحديث ليترجم. الصق كود الخادم الجديد في Cloudflare.",trFail:"لم تكتمل الترجمة، والنص لم يتغيّر. حاول مرة أخرى.",dMsa:"الفصحى",dEg:"المصرية",dGulf:"الخليجية",dLev:"الشامية",tkDocx:"تحميل ملف Word",docxSaved:"تم حفظ النص كملف Word.",docxErr:"تعذّر إنشاء ملف Word. حاول مرة أخرى.",docxTitle:"نص التعليق الصوتي",
+  tkAdd:"ابدأ التشكيل",tkRedo:"أعد التشكيل",tkBusy:"جارٍ التشكيل…",tkStop:"إيقاف",tkUndo:"تراجع",tkRemove:"إزالة التشكيل",tkFile:"شكّل ملف Word أو Excel",tkFileHint:"تحصل على نفس الملف بنفس التنسيق والتخطيط (.docx أو .xlsx).",tkfReading:"جارٍ قراءة الملف…",tkfNone:"لا يوجد نص عربي في هذا الملف.",tkfDone:"تم: أُضيف التشكيل إلى {ok} سطرًا عربيًا في {name}. راجعه قبل إرساله.",tkfSkipped:" تُرك {bad} سطرًا كما هو لأن النتيجة لم تطابق الأصل؛ راجعها يدويًا.",tkfOld:"لا يمكن حفظ ملفات .doc و.xls القديمة بنفس الصيغة. افتح الملف في Word أو Excel واحفظه بصيغة .docx أو .xlsx ثم حاول مرة أخرى.",tkfBad:"تعذّرت قراءة الملف. استخدم ملف .docx أو .xlsx.",trTitle:"الترجمة إلى العربية",trFile:"ترجمة ملف",trFileHint:"ارفع النص وحمّله بالعربية بنفس نوع الملف وتنسيقه (.docx و.xlsx و.txt؛ ملف .doc يعود بصيغة .docx).",trfNone:"لا يوجد نص إنجليزي في هذا الملف.",trfDone:"تم: تُرجم {ok} سطرًا في {name}. راجعه قبل استخدامه.",trfSkipped:" عاد {bad} سطرًا فارغًا فتُرك بالإنجليزية.",trfDocNote:" ملفات .doc القديمة لا تحتفظ بتنسيقها، لذا يعود هذا الملف بصيغة .docx بسيطة.",trfXls:"لا يمكن حفظ ملفات .xls القديمة. احفظه بصيغة .xlsx في Excel ثم حاول مرة أخرى.",trfBad:"تعذّرت قراءة الملف. استخدم .docx أو .xlsx أو .doc أو .txt.",trSub:"حوّل النص الإنجليزي إلى نص عربي جاهز للتسجيل. راجعه ثم أضف التشكيل.",trRun:"ترجم إلى العربية",trBusy:"جارٍ الترجمة…",trPart:"جارٍ ترجمة الجزء {i} من {n}…",tkPart:"جارٍ التشكيل، الجزء {i} من {n}…",trDone:"تمت الترجمة. راجع النص وعدّل ما يلزم قبل التشكيل.",trUndone:"تمت استعادة النص الإنجليزي.",trOld:"خادم التشكيل يحتاج إلى التحديث ليترجم. الصق كود الخادم الجديد في Cloudflare.",trFail:"لم تكتمل الترجمة، والنص لم يتغيّر. حاول مرة أخرى.",dMsa:"الفصحى",dEg:"المصرية",dGulf:"الخليجية",dLev:"الشامية",tkDocx:"تحميل ملف Word",docxSaved:"تم حفظ النص كملف Word.",docxErr:"تعذّر إنشاء ملف Word. حاول مرة أخرى.",docxTitle:"نص التعليق الصوتي",
   tkThinking:"جارٍ قراءة النص…",tkDone:"تم التشكيل. راجع أواخر الكلمات قبل التسجيل.",tkChanged:"تم، لكن بعض الحروف تغيّرت إلى جانب الحركات. راجع النص أو اضغط تراجع.",
   tkRemoved:"تمت إزالة التشكيل.",tkUndone:"تمت استعادة النص الأصلي.",tkLong:"النص طويل على دفعة واحدة. قسّمه وشكّل كل جزء على حدة.",
   tkDenied:"لم يُسمح لهذه الصفحة باستخدام Claude، لذلك التشكيل متوقف.",tkLimit:"وصلت إلى حد استخدام Claude. حاول لاحقًا.",
@@ -791,14 +796,16 @@ const hasLatin = s => /[A-Za-z]/.test(s.replace(/\[[^\]]*\]/g, ''));
 function setTr(msg, kind){ $('trMsg').textContent = msg; $('trMsg').className = 'tk-msg' + (kind ? ' ' + kind : ''); }
 function updateTr(){
   if (trBusy) return;
-  $('trBar').hidden = !hasLatin($('script').value) && trUndoText === null;
+  $('trBar').hidden = false;
+  $('trRun').hidden = !hasLatin($('script').value);
   $('trUndo').hidden = trUndoText === null;
 }
 function trBusyUI(b){
   trBusy = b; $('script').readOnly = b;
   $('trRun').disabled = b; $('trRun').textContent = b ? t('trBusy') : t('trRun');
   $('trStop').hidden = !b; if (b) $('trUndo').hidden = true;
-  $('tkRun').disabled = b;
+  $('tkRun').disabled = b; $('tkFileIn').disabled = b;
+  $('trFileBtn').classList.toggle('disabled', b); $('trFileIn').disabled = b;
 }
 $('trRun').addEventListener('click', async () => {
   if (trBusy || tkBusy) return;
@@ -827,6 +834,119 @@ $('trRun').addEventListener('click', async () => {
     trBusyUI(false); updateSampleTag(); render();
   }
 });
+
+/* ---------- Translate a whole file into Arabic ----------
+   Word and Excel files keep their layout: each paragraph or cell gets its Arabic translation
+   in place, written with the style of its first piece of text, and Word paragraphs become right-to-left. */
+const XML_NS = 'http://www.w3.org/XML/1998/namespace';
+const P_AFTER_BIDI = ['adjustRightInd','snapToGrid','spacing','ind','contextualSpacing','mirrorIndents','suppressOverlap','jc','textDirection','textAlignment','textboxTightWrap','outlineLvl','divId','cnfStyle','rPr','sectPr','pPrChange'];
+const R_AFTER_RTL = ['cs','em','lang','eastAsianLayout','specVanish','oMath'];
+function wChild(parent, name, before, doc){
+  for (const c of parent.children) if (c.localName === name && c.namespaceURI === W_NS) return c;
+  const el = doc.createElementNS(W_NS, 'w:' + name);
+  const ref = [...parent.children].find(c => before.includes(c.localName));
+  parent.insertBefore(el, ref || null);
+  return el;
+}
+function makeRtl(p, doc){
+  const pPr = [...p.children].find(c => c.localName === 'pPr') || p.insertBefore(doc.createElementNS(W_NS, 'w:pPr'), p.firstChild);
+  wChild(pPr, 'bidi', P_AFTER_BIDI, doc);
+  for (const run of p.getElementsByTagNameNS(W_NS, 'r')){
+    if (ownerOf(run, W_NS, 'p') !== p) continue;
+    const rPr = [...run.children].find(c => c.localName === 'rPr') || run.insertBefore(doc.createElementNS(W_NS, 'w:rPr'), run.firstChild);
+    wChild(rPr, 'rtl', R_AFTER_RTL, doc);
+  }
+}
+async function translateLines(lines, dialect, signal){
+  return batchLines(lines, text => ({task:'translate', text, dialect}), signal, (i, n) => setTr(n > 1 ? t('trPart', {i, n}) : t('trBusy')));
+}
+async function translateFile(file, dialect, signal){
+  const name = f => file.name.replace(/\.[^.]+$/, '') + (lang === 'ar' ? ' - عربي' : ' - Arabic') + f;
+  // Plain text: translate the text and give back the same kind of file
+  if (/\.(txt|doc)$/i.test(file.name)){
+    let text;
+    if (/\.doc$/i.test(file.name)){
+      const buf = new Uint8Array(await file.arrayBuffer());
+      text = buf[0] === 0xD0 && buf[1] === 0xCF ? readDoc(buf) : new TextDecoder().decode(buf);
+    } else text = await file.text();
+    if (!hasLatin(text)) return {none:true};
+    let n = 0;
+    const out = await runParts(text, core => ({task:'translate', text:core, dialect}), core => !hasLatin(core),
+      (i, k) => { n = k; setTr(k > 1 ? t('trPart', {i, n:k}) : t('trBusy')); }, signal);
+    const lines = text.split('\n').filter(l => hasLatin(l)).length;
+    if (/\.doc$/i.test(file.name)) return {blob: await buildDocx('', out), ok: lines, bad: 0, name: name('.docx'), docNote: true};
+    return {blob: new Blob(['﻿' + out], {type:'text/plain;charset=utf-8'}), ok: lines, bad: 0, name: name('.txt')};
+  }
+  // Word / Excel: translate each paragraph or cell in place
+  const kind = /\.docx$/i.test(file.name) ? 'docx' : 'xlsx';
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const paths = Object.keys(zip.files).filter(n => kind === 'docx'
+    ? /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(n)
+    : /^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/.test(n));
+  const docs = [], units = [];
+  for (const path of paths){
+    const xml = await zip.file(path).async('string');
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) continue;
+    const box = kind === 'docx'
+      ? [...doc.getElementsByTagNameNS(W_NS, 'p')].map(p => [...p.getElementsByTagNameNS(W_NS, 't')].filter(t => ownerOf(t, W_NS, 'p') === p))
+      : ['si', 'is'].flatMap(tag => [...doc.getElementsByTagNameNS(S_NS, tag)].map(b => [...b.getElementsByTagNameNS(S_NS, 't')].filter(t => t.parentNode === b || (t.parentNode.localName === 'r' && t.parentNode.parentNode === b))));
+    const u = box.filter(ts => ts.length && hasLatin(ts.map(t => t.textContent).join(''))).map(ts => ({ts, doc}));
+    if (u.length){ docs.push({path, doc, decl: (xml.match(/^<\?xml[^>]*\?>/) || ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'])[0]}); units.push(...u); }
+  }
+  if (!units.length) return {none:true};
+  const uniq = new Map();
+  const plan = units.map(u => u.ts.map(t => t.textContent).join('').split('\n').map(line => {
+    const m = line.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (m[2] && hasLatin(m[2]) && !uniq.has(m[2])) uniq.set(m[2], uniq.size);
+    return m;
+  }));
+  const res = await translateLines([...uniq.keys()], dialect, signal);
+  let ok = 0, bad = 0;
+  units.forEach((u, k) => {
+    const R = plan[k].map(m => {
+      if (!(m[2] && uniq.has(m[2]))) return m[0];
+      const got = (res[uniq.get(m[2])] || '').trim();
+      if (got){ ok++; return m[1] + got + m[3]; }
+      bad++; return m[0];
+    }).join('\n');
+    if (R === u.ts.map(t => t.textContent).join('')) return;
+    u.ts.forEach((t, i) => { t.textContent = i ? '' : R; });
+    if (kind === 'docx'){
+      u.ts[0].setAttributeNS(XML_NS, 'xml:space', 'preserve');
+      if (AR.test(R)) makeRtl(ownerOf(u.ts[0], W_NS, 'p'), u.doc);
+    } else if (/^\s|\s$|\n/.test(R)) u.ts[0].setAttributeNS(XML_NS, 'xml:space', 'preserve');
+  });
+  for (const d of docs){
+    let xml = new XMLSerializer().serializeToString(d.doc);
+    if (!/^<\?xml/.test(xml)) xml = d.decl + '\r\n' + xml;
+    zip.file(d.path, xml);
+  }
+  const mime = kind === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  return {blob: await zip.generateAsync({type:'blob', mimeType:mime, compression:'DEFLATE'}), ok, bad, name: name(kind === 'docx' ? '.docx' : '.xlsx')};
+}
+$('trFileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || trBusy || tkBusy) return;
+  if (/\.xls$/i.test(f.name)){ setTr(t('trfXls'), 'err'); return; }
+  if (!/\.(docx|xlsx|doc|txt)$/i.test(f.name) || !window.JSZip){ setTr(t('trfBad'), 'err'); return; }
+  trCtl = new AbortController(); trBusyUI(true); setTr(t('tkfReading'));
+  try {
+    const r = await translateFile(f, $('trDialect').value || 'msa', trCtl.signal);
+    if (r.none){ setTr(t('trfNone'), 'err'); return; }
+    await saveFile(r.name, r.blob);
+    setTr(t('trfDone', {ok: r.ok, name: r.name}) + (r.bad ? t('trfSkipped', {bad: r.bad}) : '') + (r.docNote ? t('trfDocNote') : ''), r.bad ? 'err' : 'ok');
+  } catch(err){
+    const c = err && err.code;
+    setTr(c === 'cancelled' ? '' : c === 'declined' ? t('declined')
+      : c === 'server' && /لا يوجد نص عربي/.test(err.message || '') ? t('trOld')
+      : c === 'offline' ? t('tkOffline') : c === 'server' && err.message ? err.message : t('trfBad'),
+      c === 'cancelled' || c === 'declined' ? '' : 'err');
+  } finally {
+    trBusyUI(false); updateTr();
+  }
+});
+
 $('trStop').addEventListener('click', () => { if (trCtl) trCtl.abort(); });
 $('trUndo').addEventListener('click', () => {
   if (trUndoText === null) return;
@@ -882,10 +1002,10 @@ function docxPara(line, opts={}){
   });
   return `<w:p>${pPr}${runs}</w:p>`;
 }
-async function buildDocx(){
-  const title = $('project').value.trim() || t('docxTitle');
-  const body = [docxPara(title, {title:true}), '<w:p/>']
-    .concat($('script').value.replace(/\r/g,'').split('\n').map(l => l.trim() ? docxPara(l) : '<w:p/>')).join('');
+async function buildDocx(titleIn, textIn){
+  const title = titleIn ?? ($('project').value.trim() || t('docxTitle'));
+  const body = (title ? [docxPara(title, {title:true}), '<w:p/>'] : [])
+    .concat((textIn ?? $('script').value).replace(/\r/g,'').split('\n').map(l => l.trim() ? docxPara(l) : '<w:p/>')).join('');
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const zip = new JSZip();
   zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
@@ -954,12 +1074,12 @@ function collectUnits(doc, kind){
   return units.filter(ts => AR.test(ts.map(t => t.textContent).join('')));
 }
 // Send Arabic lines in batches; if a batch comes back with a different number of lines, split it and retry
-async function tkLines(lines, mode, signal, onBatch){
+async function batchLines(lines, makePayload, signal, onBatch){
   const out = new Array(lines.length), batches = []; let cur = [], size = 0;
   lines.forEach((l, i) => { if (cur.length && size + l.length + 1 > PART_MAX){ batches.push(cur); cur = []; size = 0; } cur.push(i); size += l.length + 1; });
   if (cur.length) batches.push(cur);
   async function run(idx){
-    const res = await callServer({task:'tashkeel', text: idx.map(i => lines[i]).join('\n'), mode}, signal);
+    const res = await callServer(makePayload(idx.map(i => lines[i]).join('\n')), signal);
     const got = res.split('\n');
     if (got.length === idx.length){ idx.forEach((i, k) => out[i] = got[k]); return; }
     if (idx.length === 1){ out[idx[0]] = res.replace(/\n/g, ' '); return; }
@@ -968,6 +1088,7 @@ async function tkLines(lines, mode, signal, onBatch){
   for (let b = 0; b < batches.length; b++){ onBatch(b + 1, batches.length); await run(batches[b]); }
   return out;
 }
+const tkLines = (lines, mode, signal, onBatch) => batchLines(lines, text => ({task:'tashkeel', text, mode}), signal, onBatch);
 async function tashkeelFile(file, mode, signal){
   const kind = /\.docx$/i.test(file.name) ? 'docx' : 'xlsx';
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
